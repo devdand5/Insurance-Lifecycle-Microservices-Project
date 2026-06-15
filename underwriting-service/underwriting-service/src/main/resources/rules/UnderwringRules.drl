@@ -1,0 +1,33 @@
+package rules;
+
+import com.example.underwriting_service.model.Underwriting;
+import com.example.underwriting_service.model.UnderwritingStatus;
+
+rule "Decline if too many claims"
+salience 100
+when
+    $u : Underwriting(claimCount > 3)
+then
+    $u.setStatus(UnderwritingStatus.REJECTED);
+    $u.setRemarks("More than 3 previous claims");
+    update($u);
+end
+
+rule "Decline if NCB too low"
+salience 90
+when
+    $u : Underwriting(noClaimBonus < 20)
+then
+    $u.setStatus(UnderwritingStatus.REJECTED);
+    $u.setRemarks("No Claim Bonus below threshold");
+    update($u);
+end
+
+rule "Approve default"
+salience 0
+when
+    $u : Underwriting(status == null)
+then
+    $u.setStatus(UnderwritingStatus.APPROVED);
+    $u.setRemarks("Passed underwriting rules");
+end
